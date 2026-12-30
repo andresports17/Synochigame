@@ -36,7 +36,7 @@ export interface Overlay {
 const cx = (c: number) => OX + c * CELL + CELL / 2;
 const cy = (r: number) => OY + r * CELL + CELL / 2;
 
-interface Props {
+export interface BoardProps {
   state: { pieces: Piece[]; ball: Ball };
   theme: BoardTheme;
   kits: { home: Kit; away: Kit };
@@ -212,7 +212,7 @@ function OverlayMark({ o }: { o: Overlay }) {
   }
 }
 
-export function Board({ state, theme, kits, selected, overlays = [], onCell, onHover, compact, offside, flagged = [], zone, shot, arrow }: Props) {
+export function Board({ state, theme, kits, selected, overlays = [], onCell, onHover, compact, offside, flagged = [], zone, shot, arrow }: BoardProps) {
   // Board position of a pointer event, in cell units (fractional).
   const toPoint = (e: React.MouseEvent<SVGSVGElement>): { x: number; y: number } | null => {
     const svg = e.currentTarget;

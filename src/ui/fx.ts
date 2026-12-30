@@ -7,15 +7,15 @@ import { ROLE_NAMES, TEAM_NAMES, type GameEvent, type GameState, type Side } fro
 
 // ---------------------------------------------------------------- settings
 
-export type FxSettings = { sound: boolean; voice: boolean };
+export type FxSettings = { sound: boolean; voice: boolean; stadium: boolean };
 const KEY = 'synochi.fx';
 
 export function loadFx(): FxSettings {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) ?? '');
-    return { sound: v.sound !== false, voice: v.voice === true };
+    return { sound: v.sound !== false, voice: v.voice === true, stadium: v.stadium !== false };
   } catch {
-    return { sound: true, voice: false };
+    return { sound: true, voice: false, stadium: true };
   }
 }
 

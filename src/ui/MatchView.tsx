@@ -32,6 +32,7 @@ import {
   ROWS,
 } from '../engine';
 import { Board, type Overlay } from './Board';
+import Board3D from './Board3D';
 import { commentate, loadFx, saveFx, say, soundFor, stadium, type FxSettings, type Line } from './fx';
 import type { BoardTheme, Kit } from './themes';
 
@@ -368,6 +369,20 @@ export function MatchView({ state, onAction, humanSides, busy, theme, kits, bann
   }, [state.ball.pos.r]);
   const boardState = celebrate ? celebrate.frames[celebrate.i < 0 ? celebrate.frames.length - 1 : celebrate.i] : state;
 
+  const boardProps = {
+    state: boardState,
+    theme,
+    kits,
+    selected: celebrate ? null : sel,
+    overlays: celebrate ? [] : allOverlays,
+    onCell: celebrate ? undefined : onCell,
+    onHover: setHover,
+    offside: !celebrate && lineValue !== null && selPiece ? { side: selPiece.side, line: lineValue } : null,
+    flagged: celebrate ? [] : flagged,
+    zone: celebrate ? null : zone,
+    shot: celebrate ? null : shotPreview,
+  };
+
   return (
     <div className="match" onPointerDown={() => stadium.unlock()}>
       <div className="scorebar">
@@ -404,6 +419,9 @@ export function MatchView({ state, onAction, humanSides, busy, theme, kits, bann
           <button type="button" aria-pressed={fx.voice} onClick={() => { stadium.unlock(); setFx({ ...fx, voice: !fx.voice }); }}>
             {fx.voice ? 'Voice on' : 'Voice off'}
           </button>
+          <button type="button" aria-pressed={fx.stadium} onClick={() => setFx({ ...fx, stadium: !fx.stadium })}>
+            {fx.stadium ? '3D stadium' : 'Flat board'}
+          </button>
         </div>
       </div>
 
@@ -412,7 +430,7 @@ export function MatchView({ state, onAction, humanSides, busy, theme, kits, bann
           {celebrate && (
             <button
               type="button"
-              className={`goal-splash ${celebrate.i < 0 ? 'big' : 'replay'}`}
+              className={`goal-splash ${fx.stadium ? 'over3d' : ''} ${celebrate.i < 0 ? 'big' : 'replay'}`}
               style={{ '--kit': kits[celebrate.side].fill } as React.CSSProperties}
               onClick={() => setCelebrate(null)}
               aria-label="Skip the replay"
@@ -429,19 +447,11 @@ export function MatchView({ state, onAction, humanSides, busy, theme, kits, bann
               )}
             </button>
           )}
-          <Board
-            state={boardState}
-            theme={theme}
-            kits={kits}
-            selected={sel}
-            overlays={celebrate ? [] : allOverlays}
-            onCell={celebrate ? undefined : onCell}
-            onHover={setHover}
-            offside={lineValue !== null && selPiece ? { side: selPiece.side, line: lineValue } : null}
-            flagged={flagged}
-            zone={zone}
-            shot={shotPreview}
-          />
+          {fx.stadium ? (
+            <Board3D {...boardProps} moment={celebrate ? { side: celebrate.side, phase: celebrate.i < 0 ? 'splash' : 'replay' } : null} />
+          ) : (
+            <Board {...boardProps} />
+          )}
         </div>
 
         <aside className="panel">

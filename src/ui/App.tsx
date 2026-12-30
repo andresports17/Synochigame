@@ -36,6 +36,7 @@ import {
   type Side,
 } from '../engine';
 import { Board } from './Board';
+import Board3D from './Board3D';
 import { MatchView, StatsTable, useLocalMatch, type Controller } from './MatchView';
 import { MATCH_REWARDS, MEDALS_PER_SCENARIO, TOKENS_PER_SCENARIO, useProfile, type Api, type Profile, type ProfileMode } from './profile';
 import { AWAY_KITS, BOARD_THEMES, HOME_KITS, type BoardTheme, type Kit } from './themes';
@@ -82,7 +83,7 @@ export function App() {
         </div>
       </header>
 
-      {screen.id === 'home' && <Home profile={profile} go={go} />}
+      {screen.id === 'home' && <Home profile={profile} go={go} theme={theme} kits={kits} />}
       {screen.id === 'setup' && (
         <Setup
           local={screen.local}
@@ -186,7 +187,7 @@ function walletNote(mode: ProfileMode) {
 
 // ------------------------------------------------------------------ home
 
-function Home({ profile, go }: { profile: Profile; go: (s: Screen) => void }) {
+function Home({ profile, go, theme, kits }: { profile: Profile; go: (s: Screen) => void; theme: BoardTheme; kits: Kits }) {
   const done = SCENARIOS.filter((l) => profile.completed.includes(l.id)).length;
   const r = profile.record;
   const preview = useMemo(
@@ -210,7 +211,7 @@ function Home({ profile, go }: { profile: Profile; go: (s: Screen) => void }) {
             On Board
           </h1>
           <p className="lede">
-            Soccer-chess on a 24 × 16 pitch. Eleven role-based pieces a side, one piece a turn, two five-minute halves. Nothing is random: every
+            Soccer-chess on a 24 × 16 pitch. Eleven role-based pieces a side, one piece a turn, two halves. Nothing is random: every
             shot scores, is blocked or is saved purely by where the pieces stand.
           </p>
           <div className="cta-row">
@@ -224,7 +225,7 @@ function Home({ profile, go }: { profile: Profile; go: (s: Screen) => void }) {
           <p className="record mono">Record {r.w}W {r.d}D {r.l}L · Goals {r.gf}–{r.ga}</p>
         </div>
         <div className="hero-board" aria-hidden="true">
-          <Board state={preview} theme={BOARD_THEMES[0]} kits={{ home: HOME_KITS[0], away: AWAY_KITS[0] }} />
+          <Board3D showcase state={preview} theme={theme} kits={kits} />
         </div>
       </section>
       <nav className="menu" aria-label="Main menu">
