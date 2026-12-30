@@ -58,3 +58,7 @@ Every rule lives in one clearly named function in `src/engine/rules.ts`, with mo
 ## Licence
 
 Copyright © 2026 David Andre LLC. All rights reserved. Proprietary and confidential; see [LICENSE](LICENSE).
+
+## Stadium view (3D board)
+
+`src/ui/Board3D.tsx` draws the match in 3D with a small WebGL2 renderer in `src/ui/gl/`. It adds no packages and no downloaded models: the player figures are sculpted in code (`figure.ts`, one footballer in eight role poses) when the page opens. It takes the same props as the flat `Board`, so rules and controls are identical, and players can switch between the two during a match. If WebGL2 is missing or fails, the flat board is used automatically. The raised goal frame spans the scoring mouth, columns G-J; F-K is marked on the goal line.
